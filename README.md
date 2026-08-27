@@ -92,6 +92,11 @@ Documents/Ahmedabad Prep/FSSAI.pdf        → Ahmedabad Prep
 Documents/Company/PAN.pdf                 → the organisation
 ```
 
+An outlet can also be named by its locality: Aiko's Ahmedabad outlet carries the
+alias `Ambli`, so `AIKO AMBLI.pdf` files itself there. Aliases live on the outlet
+(`aliases: ['Ambli']`) and are matched per brand, so Capiche's own Ambli outlet
+never claims an Aiko file.
+
 PDF, JPG and PNG. A `YYYY-MM-DD` anywhere in the filename becomes the expiry
 date — `CAPICHE VESU 2027-03-17.pdf` — and without one the document reads as
 "no expiry". The document type is matched from the name where it can be, so

@@ -68,6 +68,12 @@ export interface Outlet {
   fssaiLicenceNo?: string
   seatingCapacity?: number
   openedOn?: string
+  /**
+   * Other names this outlet goes by — usually its locality. A document filed as
+   * "AIKO AMBLI.pdf" belongs to the Ahmedabad outlet, because Ambli is where it
+   * is. Used when matching a filename to an outlet.
+   */
+  aliases?: string[]
   /** Display order within the brand. Lower first; unset falls to the end by name. */
   sortOrder?: number
   archived: boolean

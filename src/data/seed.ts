@@ -41,7 +41,7 @@ export const seedOutlets: Omit<Outlet, 'orgId' | 'createdAt' | 'archived'>[] = [
   { sortOrder: 3, id: 'outlet_capiche_vesu', brandId: 'brand_capiche', name: 'Vesu', code: 'VES', city: 'Surat' },
   { sortOrder: 4, id: 'outlet_capiche_piplod', brandId: 'brand_capiche', name: 'Piplod', code: 'PIP', city: 'Surat' },
   { sortOrder: 1, id: 'outlet_aiko_surat', brandId: 'brand_aiko', name: 'Surat', code: 'SRT', city: 'Surat' },
-  { sortOrder: 2, id: 'outlet_aiko_ahmedabad', brandId: 'brand_aiko', name: 'Ahmedabad', code: 'AHM', city: 'Ahmedabad' },
+  { sortOrder: 2, id: 'outlet_aiko_ahmedabad', brandId: 'brand_aiko', name: 'Ahmedabad', code: 'AHM', city: 'Ahmedabad', aliases: ['Ambli'] },
   { sortOrder: 1, id: 'outlet_beshak_surat', brandId: 'brand_beshak', name: 'Surat', code: 'SRT', city: 'Surat' },
 ]
 

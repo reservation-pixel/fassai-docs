@@ -25,6 +25,7 @@ const OUTLETS_SEEDED_KEY = 'outletsSeededAt'
 const BRAND_LOGOS_KEY = 'brandLogosSeededAt'
 const PREPS_SEEDED_KEY = 'prepsSeededAt'
 const FSSAI_RENAME_KEY = 'fssaiRenamedAt'
+const OUTLET_ALIASES_KEY = 'outletAliasesSeededAt'
 
 function nowIso() {
   return new Date().toISOString()
@@ -105,6 +106,23 @@ export class LocalRepository implements Repository {
         await store.put({ ...fssai, name: 'FSSAI Certificate' })
       }
       await tx.objectStore('meta').put(nowIso(), FSSAI_RENAME_KEY)
+      await tx.done
+    }
+
+    // Outlet aliases arrived after the first release; backfill the seeded ones,
+    // leaving alone any outlet that already carries its own.
+    const aliasesSeeded = await db.get('meta', OUTLET_ALIASES_KEY)
+    if (!aliasesSeeded) {
+      const tx = db.transaction(['outlets', 'meta'], 'readwrite')
+      const store = tx.objectStore('outlets')
+      for (const seeded of seedOutlets) {
+        if (!seeded.aliases?.length) continue
+        const existing = await store.get(seeded.id)
+        if (existing && !existing.aliases?.length) {
+          await store.put({ ...existing, aliases: seeded.aliases })
+        }
+      }
+      await tx.objectStore('meta').put(nowIso(), OUTLET_ALIASES_KEY)
       await tx.done
     }
 

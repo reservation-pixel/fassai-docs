@@ -47,16 +47,22 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * Finds an outlet named in a filename, e.g. "CAPICHE VESU.pdf" → Vesu.
+ * Finds an outlet named in a filename, e.g. "CAPICHE VESU.pdf" → Vesu, or
+ * "AIKO AMBLI.pdf" → Ahmedabad via that outlet's "Ambli" alias.
  *
- * Whole words only, so a short outlet name like "Uni" does not match inside
- * "University". Longest name wins, so "Surat" beats "Sur" were both to exist.
+ * Whole words only, so a short name like "Uni" does not match inside
+ * "University". The longest matching term wins, so a specific locality beats a
+ * broader one. Candidates are always scoped to one brand, so Capiche's own
+ * Ambli outlet can never claim an Aiko file.
  */
 function outletFromFilename(stem: string, brandOutlets: Outlet[]): Outlet | undefined {
   const haystack = norm(stem)
-  return [...brandOutlets]
-    .sort((a, b) => b.name.length - a.name.length)
-    .find((o) => new RegExp(`\\b${escapeRe(norm(o.name))}\\b`).test(haystack))
+  const candidates = brandOutlets.flatMap((o) =>
+    [o.name, ...(o.aliases ?? [])].map((term) => ({ outlet: o, term: norm(term) })))
+  return candidates
+    .sort((a, b) => b.term.length - a.term.length)
+    .find(({ term }) => new RegExp(`\\b${escapeRe(term)}\\b`).test(haystack))
+    ?.outlet
 }
 
 export async function fetchFolderManifest(): Promise<FolderManifest> {
