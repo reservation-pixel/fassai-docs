@@ -42,6 +42,11 @@ export interface Brand {
   description?: string
   /** Path to the brand's square logo tile. Falls back to the code chip. */
   logo?: string
+  /**
+   * 'prep' marks a prep/central kitchen: a unit that holds its own licences but
+   * has no outlets beneath it, so it is presented and navigated differently.
+   */
+  kind?: 'brand' | 'prep'
   /** Display order. Lower first; brands without one fall to the end by name. */
   sortOrder?: number
   archived: boolean

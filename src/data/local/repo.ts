@@ -14,7 +14,7 @@ import type {
 } from '../types'
 import {
   ORG_ID, ROOT_USER_ID, seedBrands, seedCategories, seedDocumentTypes,
-  seedOrganization, seedOutlets, seedSettings, seedUser,
+  seedOrganization, seedOutlets, seedPreps, seedSettings, seedUser,
 } from '../seed'
 import { checksum } from '../../domain/files'
 import { MILESTONES, currentMilestone, daysUntil, expiryLabel } from '../../domain/expiry'
@@ -23,6 +23,7 @@ const CURRENT_USER_KEY = 'currentUserId'
 const SEEDED_KEY = 'seededAt'
 const OUTLETS_SEEDED_KEY = 'outletsSeededAt'
 const BRAND_LOGOS_KEY = 'brandLogosSeededAt'
+const PREPS_SEEDED_KEY = 'prepsSeededAt'
 
 function nowIso() {
   return new Date().toISOString()
@@ -41,7 +42,7 @@ export class LocalRepository implements Repository {
       )
       await tx.objectStore('organizations').put(seedOrganization)
       await tx.objectStore('settings').put(seedSettings)
-      for (const b of seedBrands) await tx.objectStore('brands').put(b)
+      for (const b of [...seedBrands, ...seedPreps]) await tx.objectStore('brands').put(b)
       for (const c of seedCategories) await tx.objectStore('categories').put(c)
       for (const t of seedDocumentTypes) await tx.objectStore('document_types').put(t)
       await tx.objectStore('users').put(seedUser)
@@ -77,6 +78,19 @@ export class LocalRepository implements Repository {
         }
       }
       await tx.objectStore('meta').put(nowIso(), BRAND_LOGOS_KEY)
+      await tx.done
+    }
+
+    // Prep kitchens arrived after the first release; add them to existing
+    // installs, skipping any already present.
+    const prepsSeeded = await db.get('meta', PREPS_SEEDED_KEY)
+    if (!prepsSeeded) {
+      const tx = db.transaction(['brands', 'meta'], 'readwrite')
+      const store = tx.objectStore('brands')
+      for (const prep of seedPreps) {
+        if (!(await store.get(prep.id))) await store.put(prep)
+      }
+      await tx.objectStore('meta').put(nowIso(), PREPS_SEEDED_KEY)
       await tx.done
     }
 

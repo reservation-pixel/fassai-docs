@@ -54,12 +54,15 @@ export function ViewDocuments() {
     )
   }
 
-  const title = isBrandLevel ? 'Brand documents' : outlet!.name
-  const subtitle = isBrandLevel ? brand.name : `${brand.name} · ${outlet!.city ?? ''}`.trim()
+  const isPrep = brand.kind === 'prep'
+  const title = isBrandLevel ? (isPrep ? brand.name : 'Brand documents') : outlet!.name
+  const subtitle = isBrandLevel
+    ? (isPrep ? 'Prep kitchen' : brand.name)
+    : `${brand.name} · ${outlet!.city ?? ''}`.trim()
 
   return (
     <ViewPage>
-      <ViewHeader back={`/view/${brandId}`} title={title} />
+      <ViewHeader back={isPrep ? '/view' : `/view/${brandId}`} title={title} />
       <ViewBody>
         <p className="mb-3 px-1 text-[13px] text-ink-muted">{subtitle}</p>
 

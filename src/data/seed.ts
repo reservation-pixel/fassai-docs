@@ -45,6 +45,12 @@ export const seedOutlets: Omit<Outlet, 'orgId' | 'createdAt' | 'archived'>[] = [
   { sortOrder: 1, id: 'outlet_beshak_surat', brandId: 'brand_beshak', name: 'Surat', code: 'SRT', city: 'Surat' },
 ]
 
+/** Prep kitchens. Same table as brands — they hold documents — but no outlets. */
+export const seedPreps: Brand[] = [
+  { id: 'brand_prep_ahmedabad', orgId: ORG_ID, name: 'Ahmedabad Prep', code: 'AMD', kind: 'prep', sortOrder: 101, archived: false, createdAt: new Date(0).toISOString() },
+  { id: 'brand_prep_surat', orgId: ORG_ID, name: 'Surat Prep', code: 'SRT', kind: 'prep', sortOrder: 102, archived: false, createdAt: new Date(0).toISOString() },
+]
+
 export const seedUser: User = {
   id: ROOT_USER_ID,
   orgId: ORG_ID,

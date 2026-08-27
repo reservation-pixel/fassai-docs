@@ -38,8 +38,9 @@ npm run dev        # then open the Network URL on your phone
 see the records but change nothing — an auditor, a landlord, a consultant.
 
 A full-width brand header, then one cubic logo tile per brand, stacked and sized
-to the screen. Tap a brand for its outlets, an outlet for its documents, and a
-document to open it in the PDF viewer. No bottom nav, no add button, and no
+to the screen, with the two prep kitchens as a pair beneath. Tap a brand for its
+outlets, an outlet for its documents, and a document to open it in the PDF
+viewer; a prep kitchen goes straight to its documents. No bottom nav, no add button, and no
 edit, replace, archive or delete anywhere.
 
 It is **not a shareable link yet**: it reads the same browser-local storage as the
@@ -55,6 +56,7 @@ layout works:
 Documents/Capiche/CAPICHE VESU.pdf        → Capiche · Vesu   (outlet from the filename)
 Documents/Capiche/Vesu/FSSAI Licence.pdf  → Capiche · Vesu   (outlet from the folder)
 Documents/Capiche/Trademark.pdf           → Capiche          (no outlet named)
+Documents/Ahmedabad Prep/FSSAI.pdf        → Ahmedabad Prep
 Documents/Company/PAN.pdf                 → the organisation
 ```
 

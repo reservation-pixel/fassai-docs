@@ -1,5 +1,5 @@
 /** A brand's outlets. Reached by tapping a brand tile. */
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { ChevronRight, MapPin, Briefcase } from 'lucide-react'
 import { useApp } from '../../lib/store'
 import { useDocuments } from '../../lib/useDocuments'
@@ -17,6 +17,8 @@ export function ViewOutlets() {
   const brandLevel = docs.filter((d) => d.scope === 'brand')
 
   if (loading) return <Spinner />
+  // Prep kitchens hold documents directly; there is no outlet level to show.
+  if (brand?.kind === 'prep') return <Navigate to={`/view/${brandId}/brand`} replace />
   if (!brand) {
     return (
       <ViewPage>
