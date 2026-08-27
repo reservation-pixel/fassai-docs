@@ -61,6 +61,8 @@ export interface Outlet {
   fssaiLicenceNo?: string
   seatingCapacity?: number
   openedOn?: string
+  /** Display order within the brand. Lower first; unset falls to the end by name. */
+  sortOrder?: number
   archived: boolean
   createdAt: string
 }

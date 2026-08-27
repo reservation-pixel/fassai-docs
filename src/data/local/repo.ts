@@ -14,13 +14,14 @@ import type {
 } from '../types'
 import {
   ORG_ID, ROOT_USER_ID, seedBrands, seedCategories, seedDocumentTypes,
-  seedOrganization, seedSettings, seedUser,
+  seedOrganization, seedOutlets, seedSettings, seedUser,
 } from '../seed'
 import { checksum } from '../../domain/files'
 import { MILESTONES, currentMilestone, daysUntil, expiryLabel } from '../../domain/expiry'
 
 const CURRENT_USER_KEY = 'currentUserId'
 const SEEDED_KEY = 'seededAt'
+const OUTLETS_SEEDED_KEY = 'outletsSeededAt'
 
 function nowIso() {
   return new Date().toISOString()
@@ -46,6 +47,22 @@ export class LocalRepository implements Repository {
       await tx.objectStore('meta').put(nowIso(), SEEDED_KEY)
       await tx.done
     }
+    // Outlets were added after the first release, so this runs for existing
+    // installs too — and skips any outlet already present, to avoid clobbering
+    // one the owner has since edited.
+    const outletsSeeded = await db.get('meta', OUTLETS_SEEDED_KEY)
+    if (!outletsSeeded) {
+      const tx = db.transaction(['outlets', 'meta'], 'readwrite')
+      const store = tx.objectStore('outlets')
+      for (const o of seedOutlets) {
+        if (!(await store.get(o.id))) {
+          await store.put({ ...o, orgId: ORG_ID, archived: false, createdAt: nowIso() })
+        }
+      }
+      await tx.objectStore('meta').put(nowIso(), OUTLETS_SEEDED_KEY)
+      await tx.done
+    }
+
     const stored = (await db.get('meta', CURRENT_USER_KEY)) as ID | undefined
     this.currentUserId = stored ?? ROOT_USER_ID
   }
@@ -129,7 +146,7 @@ export class LocalRepository implements Repository {
       : await db.getAllFromIndex('outlets', 'by_org', ORG_ID)
     return all
       .filter((o) => includeArchived || !o.archived)
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.name.localeCompare(b.name))
   }
 
   async getOutlet(id: ID): Promise<Outlet | undefined> {
@@ -138,7 +155,10 @@ export class LocalRepository implements Repository {
 
   async createOutlet(input: Omit<Outlet, 'id' | 'orgId' | 'createdAt' | 'archived'>): Promise<Outlet> {
     const db = await getDB()
-    const outlet: Outlet = { ...input, id: newId('outlet'), orgId: ORG_ID, archived: false, createdAt: nowIso() }
+    // A new outlet joins the end of its brand's list rather than jumping the queue.
+    const siblings = await db.getAllFromIndex('outlets', 'by_brand', input.brandId)
+    const nextOrder = Math.max(0, ...siblings.map((o) => o.sortOrder ?? 0)) + 1
+    const outlet: Outlet = { sortOrder: nextOrder, ...input, id: newId('outlet'), orgId: ORG_ID, archived: false, createdAt: nowIso() }
     await db.put('outlets', outlet)
     await this.log({
       action: 'outlet_create', targetType: 'outlet', targetId: outlet.id,

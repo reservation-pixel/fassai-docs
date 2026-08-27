@@ -1,9 +1,8 @@
 /**
- * Initial data: the organisation, its three brands, and the document catalogue
- * from prd.md §6. Outlets are intentionally NOT seeded — real locations get
- * added through the app rather than guessed at here.
+ * Initial data: the organisation, its three brands and their outlets, plus the
+ * document catalogue from prd.md §6.
  */
-import type { Brand, DocumentCategory, DocumentType, Organization, Settings, User } from './types'
+import type { Brand, DocumentCategory, DocumentType, Organization, Outlet, Settings, User } from './types'
 
 export const ORG_ID = 'org_bookends'
 export const ROOT_USER_ID = 'usr_owner'
@@ -26,6 +25,24 @@ export const seedBrands: Brand[] = [
   { id: 'brand_capiche', orgId: ORG_ID, name: 'Capiche', code: 'CAP', cuisine: 'Italian & European', sortOrder: 1, archived: false, createdAt: new Date(0).toISOString() },
   { id: 'brand_aiko', orgId: ORG_ID, name: 'Aiko', code: 'AIK', cuisine: 'Pan-Asian & Japanese', sortOrder: 2, archived: false, createdAt: new Date(0).toISOString() },
   { id: 'brand_beshak', orgId: ORG_ID, name: 'Beshak', code: 'BSK', cuisine: 'Bar & Kitchen', sortOrder: 3, archived: false, createdAt: new Date(0).toISOString() },
+]
+
+/**
+ * The outlets each brand operates.
+ *
+ * Ids are deterministic so re-seeding is idempotent, and sortOrder keeps each
+ * brand's outlets in the order the owner lists them. Cities are inferred from
+ * the locality names (Ambli and Uni in Ahmedabad; Vesu and Piplod in Surat) —
+ * edit any outlet in the app if that is wrong.
+ */
+export const seedOutlets: Omit<Outlet, 'orgId' | 'createdAt' | 'archived'>[] = [
+  { sortOrder: 1, id: 'outlet_capiche_ambli', brandId: 'brand_capiche', name: 'Ambli', code: 'AMB', city: 'Ahmedabad' },
+  { sortOrder: 2, id: 'outlet_capiche_uni', brandId: 'brand_capiche', name: 'Uni', code: 'UNI', city: 'Ahmedabad' },
+  { sortOrder: 3, id: 'outlet_capiche_vesu', brandId: 'brand_capiche', name: 'Vesu', code: 'VES', city: 'Surat' },
+  { sortOrder: 4, id: 'outlet_capiche_piplod', brandId: 'brand_capiche', name: 'Piplod', code: 'PIP', city: 'Surat' },
+  { sortOrder: 1, id: 'outlet_aiko_surat', brandId: 'brand_aiko', name: 'Surat', code: 'SRT', city: 'Surat' },
+  { sortOrder: 2, id: 'outlet_aiko_ahmedabad', brandId: 'brand_aiko', name: 'Ahmedabad', code: 'AHM', city: 'Ahmedabad' },
+  { sortOrder: 1, id: 'outlet_beshak_surat', brandId: 'brand_beshak', name: 'Surat', code: 'SRT', city: 'Surat' },
 ]
 
 export const seedUser: User = {

@@ -13,6 +13,10 @@ Bookends Hospitality            (organization)
 Documents attach at outlet level (FSSAI, trade licence, fire NOC), brand level
 (trademark), or company level (incorporation, PAN/TAN, insurance).
 
+Home is deliberately just the header and the three brands — tap through to a
+brand for its outlets, and an outlet for its documents. Cities on the Capiche
+outlets are inferred from the locality names; edit any outlet to correct one.
+
 ## Running it
 
 ```bash
@@ -43,7 +47,7 @@ src/
     types.ts        entities
     repository.ts   ← the interface every screen talks to
     local/          IndexedDB implementation
-    seed.ts         org, the three brands, 34 document types
+    seed.ts         org, three brands, seven outlets, 34 document types
   domain/
     expiry.ts       status engine — rules.md §3
     permissions.ts  role matrix — rules.md §5

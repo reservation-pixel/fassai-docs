@@ -54,10 +54,13 @@ export function OutletDetail() {
         ) : undefined}
       />
 
-      <div className="sticky top-[68px] z-20 flex gap-1 border-b border-line bg-ground px-4 pb-0 pt-2">
+      <div role="tablist" aria-label="Outlet sections" className="sticky top-[68px] z-20 flex gap-1 border-b border-line bg-ground px-4 pb-0 pt-2">
         {(['overview', 'documents', 'activity'] as Tab[]).map((t) => (
           <button
             key={t}
+            role="tab"
+            aria-selected={tab === t}
+            aria-label={t}
             onClick={() => setTab(t)}
             className={`compact flex-1 border-b-2 pb-2.5 pt-1 text-[13px] font-semibold capitalize ${
               tab === t ? 'border-brand text-brand' : 'border-transparent text-ink-muted'

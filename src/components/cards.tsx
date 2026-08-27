@@ -34,10 +34,10 @@ export function BrandCard({ brand, outletCount, counts }: { brand: Brand; outlet
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-ink">{brand.name}</p>
+          {brand.cuisine && <p className="truncate text-[12px] text-ink-faint">{brand.cuisine}</p>}
           <p className="truncate text-[13px] text-ink-muted">
-            {brand.cuisine ? `${brand.cuisine} · ` : ''}
             {outletCount === 0 ? 'No outlets yet' : `${outletCount} outlet${outletCount === 1 ? '' : 's'}`}
-            {' · '}{counts.total} doc{counts.total === 1 ? '' : 's'}
+            {' · '}{counts.total} document{counts.total === 1 ? '' : 's'}
           </p>
         </div>
         <ChevronRight size={18} className="shrink-0 text-ink-faint" />

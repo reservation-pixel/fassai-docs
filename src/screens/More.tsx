@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronRight, ScrollText, Users, SlidersHorizontal, Info, LogOut, Store, Tag, ShieldAlert,
+  CalendarClock,
 } from 'lucide-react'
 import { repository } from '../data'
 import { ROLE_LABELS } from '../data/types'
@@ -29,6 +30,8 @@ export function More() {
   }
 
   const rows = [
+    // Home is brands-only, so this is the way in to the expiry dashboard.
+    { to: '/expiry', icon: CalendarClock, label: 'Expiry dashboard', value: '', show: true },
     { to: '/brands', icon: Store, label: 'Brands & outlets', value: `${brands.length} · ${outlets.length}`, show: true },
     { to: '/types', icon: Tag, label: 'Document types', value: '', show: can(user, 'type.manage') },
     { to: '/activity', icon: ScrollText, label: 'Activity log', value: '', show: can(user, 'audit.view') },
