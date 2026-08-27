@@ -11,7 +11,7 @@ const TABS = [
 ]
 
 /** Routes that own the whole screen — no nav chrome, no FAB. */
-const FULLSCREEN = ['/documents/new', '/login']
+const FULLSCREEN = ['/documents/new', '/login', '/view']
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()

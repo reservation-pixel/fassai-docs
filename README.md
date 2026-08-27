@@ -32,6 +32,18 @@ npm run dev        # then open the Network URL on your phone
 | `npm run test` | Domain-logic tests |
 | `npm run typecheck` | TypeScript only |
 
+## The view-only page
+
+`/view` (also linked from **More**) is a read-only surface for someone who should
+see the records but change nothing — an auditor, a landlord, a consultant. Header,
+the three brands, each outlet as a panel that opens to reveal its documents. No
+bottom nav, no add button, and no edit, replace, archive or delete anywhere. A
+document opens in a preview sheet with its metadata and a download.
+
+It is **not a shareable link yet**: it reads the same browser-local storage as the
+admin app, so it only works on the device that holds the documents, and it has no
+password. Real sharing needs the backend and signed URLs (`rules.md` §9).
+
 ## Where documents live right now
 
 **This build stores every file in the browser's IndexedDB on one device.** It does
