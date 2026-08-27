@@ -65,7 +65,7 @@ export function PageHeader({ title, subtitle, back, action }: {
 }) {
   const navigate = useNavigate()
   return (
-    <header className="safe-top sticky top-0 z-30 border-b border-line bg-ground/95 px-4 pb-3 pt-3 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-ground/95 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur">
       <div className="flex items-start gap-3">
         {back !== undefined && (
           <button

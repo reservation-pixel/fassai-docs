@@ -24,6 +24,7 @@ const SEEDED_KEY = 'seededAt'
 const OUTLETS_SEEDED_KEY = 'outletsSeededAt'
 const BRAND_LOGOS_KEY = 'brandLogosSeededAt'
 const PREPS_SEEDED_KEY = 'prepsSeededAt'
+const FSSAI_RENAME_KEY = 'fssaiRenamedAt'
 
 function nowIso() {
   return new Date().toISOString()
@@ -91,6 +92,19 @@ export class LocalRepository implements Repository {
         if (!(await store.get(prep.id))) await store.put(prep)
       }
       await tx.objectStore('meta').put(nowIso(), PREPS_SEEDED_KEY)
+      await tx.done
+    }
+
+    // "FSSAI Licence" → "FSSAI Certificate", the owner's term for it.
+    const renamed = await db.get('meta', FSSAI_RENAME_KEY)
+    if (!renamed) {
+      const tx = db.transaction(['document_types', 'meta'], 'readwrite')
+      const store = tx.objectStore('document_types')
+      const fssai = await store.get('dt_fssai')
+      if (fssai && fssai.name === 'FSSAI Licence') {
+        await store.put({ ...fssai, name: 'FSSAI Certificate' })
+      }
+      await tx.objectStore('meta').put(nowIso(), FSSAI_RENAME_KEY)
       await tx.done
     }
 

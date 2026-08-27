@@ -110,7 +110,7 @@ export function AddDocument() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col bg-ground">
-      <header className="safe-top sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-ground/95 px-4 pb-3 pt-3 backdrop-blur">
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-ground/95 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur">
         <button onClick={() => navigate(-1)} aria-label="Cancel" className="press compact -ml-1 flex h-9 w-9 items-center justify-center rounded-full text-ink">
           <X size={21} />
         </button>
@@ -222,7 +222,7 @@ export function AddDocument() {
         {error && <p className="text-sm font-medium text-expired">{error}</p>}
       </div>
 
-      <div className="safe-bottom sticky bottom-0 border-t border-line bg-surface px-4 py-3">
+      <div className="sticky bottom-0 border-t border-line bg-surface px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
         <Button full onClick={submit} disabled={saving}>{saving ? 'Saving…' : 'Save document'}</Button>
       </div>
 

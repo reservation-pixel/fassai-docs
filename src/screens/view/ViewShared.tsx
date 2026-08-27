@@ -3,11 +3,17 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** Full-bleed brand band, edge to edge at every width. */
+/**
+ * Full-bleed brand band, edge to edge at every width.
+ *
+ * wordmark-white.png is cropped tight to the type, carrying no whitespace of its
+ * own, so the band's symmetric padding is the only thing setting the space above
+ * and below — which is what keeps it even.
+ */
 export function ViewHeader({ back, title }: { back?: string; title?: string }) {
   const navigate = useNavigate()
   return (
-    <header className="safe-top relative bg-brand px-4 pb-3 pt-3">
+    <header className="relative bg-brand px-4 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
       {back && (
         <button
           onClick={() => navigate(back)}
@@ -20,7 +26,7 @@ export function ViewHeader({ back, title }: { back?: string; title?: string }) {
       <img
         src="/brand/wordmark-white.png"
         alt="Bookends Hospitality"
-        className="mx-auto h-auto w-[172px] max-w-[52%]"
+        className="mx-auto h-auto w-[176px] max-w-[54%]"
       />
       {title && <p className="mt-2 text-center text-[14px] font-semibold text-white/85">{title}</p>}
     </header>

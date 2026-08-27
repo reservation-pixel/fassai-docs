@@ -77,7 +77,7 @@ type T = Omit<DocumentType, 'id'> & { id: string }
 
 export const seedDocumentTypes: T[] = [
   // Licences — the outlet-level statutory core.
-  { id: 'dt_fssai', categoryId: 'cat_licence', name: 'FSSAI Licence', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
+  { id: 'dt_fssai', categoryId: 'cat_licence', name: 'FSSAI Certificate', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
   { id: 'dt_trade', categoryId: 'cat_licence', name: 'Trade Licence', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
   { id: 'dt_eating', categoryId: 'cat_licence', name: 'Eating House Licence', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
   { id: 'dt_shop', categoryId: 'cat_licence', name: 'Shop & Establishment', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },

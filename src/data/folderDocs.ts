@@ -131,8 +131,10 @@ export function mapFolderDocs(
       scope: isCompany ? 'organization' : outlet ? 'outlet' : 'brand',
       brandId: brand?.id,
       outletId: outlet?.id,
-      typeId: type?.id ?? 'dt_misc',
-      categoryId: type?.categoryId ?? 'cat_other',
+      // Everything filed here is an FSSAI certificate unless the filename names
+      // another type, so that is the fallback rather than "Miscellaneous".
+      typeId: type?.id ?? 'dt_fssai',
+      categoryId: type?.categoryId ?? 'cat_licence',
       name: entry.name,
       expiryDate: entry.expiryDate,
       notes: undefined,

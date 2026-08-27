@@ -133,7 +133,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button className="absolute inset-0 bg-black/40" aria-label="Close" onClick={onClose} />
-      <div className="safe-bottom relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface p-5 sm:mb-6 sm:rounded-3xl">
+      <div className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface px-5 pt-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:mb-6 sm:rounded-3xl">
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong sm:hidden" />
         <h2 className="mb-4 text-lg font-bold text-ink">{title}</h2>
         {children}

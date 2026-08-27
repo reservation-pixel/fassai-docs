@@ -290,7 +290,7 @@ export function DocumentDetail() {
           />
         ) : (
           <div className="fixed inset-0 z-[70] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={doc.name}>
-            <header className="safe-top flex items-center gap-3 px-3 pb-2 pt-3">
+            <header className="flex items-center gap-3 px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
               <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white">{doc.name}</p>
               <button onClick={() => setViewerOpen(false)} aria-label="Close viewer" className="press compact flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none text-white">×</button>
             </header>

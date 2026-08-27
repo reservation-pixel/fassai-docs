@@ -62,6 +62,12 @@
 }
 
 @layer utilities {
+  /*
+   * Standalone use only. These SET the padding, so pairing one with a pt-*/pb-*
+   * utility silently zeroes that side — the inset wins and the intended padding
+   * is lost. Where both are wanted, express them together instead:
+   *   pt-[calc(env(safe-area-inset-top)+0.75rem)]
+   */
   .safe-top { padding-top: env(safe-area-inset-top); }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 

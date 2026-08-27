@@ -9,7 +9,7 @@ import { repository } from '../../data'
 import type { Doc } from '../../data/types'
 import { useApp, useLookups } from '../../lib/store'
 import { useDocuments } from '../../lib/useDocuments'
-import { documentStatus, expiryLabel, formatDate, STATUS_SEVERITY } from '../../domain/expiry'
+import { documentStatus, formatDate, STATUS_SEVERITY } from '../../domain/expiry'
 import { isPdf } from '../../domain/files'
 import { EmptyState, Spinner, StatusPill } from '../../components/ui'
 import { PdfViewer } from '../../components/PdfViewer'
@@ -83,10 +83,12 @@ export function ViewDocuments() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-semibold text-ink">{d.name}</p>
                     <p className="truncate text-[12.5px] text-ink-muted">
-                      {findType(d.typeId)?.name ?? 'Document'} · {expiryLabel(d.expiryDate)}
+                      {findType(d.typeId)?.name ?? 'Document'}
                     </p>
                   </div>
-                  <StatusPill status={documentStatus(d, settings.warningWindowDays)} size="sm" />
+                  {d.expiryDate && (
+                    <StatusPill status={documentStatus(d, settings.warningWindowDays)} size="sm" />
+                  )}
                 </button>
               </li>
             ))}
@@ -181,7 +183,7 @@ function DocumentModal({ doc, subtitle, onClose }: { doc: Doc; subtitle: string;
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-black/90" role="dialog" aria-modal="true" aria-label={doc.name}>
-      <header className="safe-top flex items-center gap-3 px-3 pb-2 pt-3">
+      <header className="flex items-center gap-3 px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-white">{doc.name}</p>
           <p className="truncate text-[12px] text-white/60">{subtitle}</p>

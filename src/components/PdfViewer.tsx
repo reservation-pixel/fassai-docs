@@ -133,7 +133,7 @@ export function PdfViewer({ url, title, subtitle, onClose, onDownload }: PdfView
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-black/85" role="dialog" aria-modal="true" aria-label={title}>
-      <header className="safe-top flex items-center gap-3 px-3 pb-2 pt-3">
+      <header className="flex items-center gap-3 px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-white">{title}</p>
           {subtitle && <p className="truncate text-[12px] text-white/60">{subtitle}</p>}
@@ -179,7 +179,7 @@ export function PdfViewer({ url, title, subtitle, onClose, onDownload }: PdfView
       </div>
 
       {!loading && !error && (
-        <footer className="safe-bottom flex items-center justify-center gap-2 px-3 pb-3 pt-2">
+        <footer className="flex items-center justify-center gap-2 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
           <button
             onClick={() => setZoom((z) => Math.max(MIN_ZOOM, +(z - 0.25).toFixed(2)))}
             disabled={zoom <= MIN_ZOOM}
