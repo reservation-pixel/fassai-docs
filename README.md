@@ -37,7 +37,7 @@ npm run dev        # then open the Network URL on your phone
 `/view` (also linked from **More**) is a read-only surface for someone who should
 see the records but change nothing — an auditor, a landlord, a consultant.
 
-A centred wordmark, then one div per brand. Tap a brand to reveal its outlets;
+A full-width brand header, then one div per brand. Tap a brand to reveal its outlets;
 tap an outlet to reveal its documents; tap a document for a preview sheet with
 its metadata and a download. No bottom nav, no add button, and no edit, replace,
 archive or delete anywhere.

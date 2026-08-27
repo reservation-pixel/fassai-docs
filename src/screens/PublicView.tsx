@@ -7,7 +7,7 @@
  * No bottom nav, no add button, and nothing anywhere that mutates a document.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { Briefcase, ChevronDown, Download, Eye, FileText, MapPin } from 'lucide-react'
+import { Briefcase, ChevronDown, Download, FileText, MapPin } from 'lucide-react'
 import { repository } from '../data'
 import type { Brand, Doc, DocumentVersion, Outlet } from '../data/types'
 import { useApp, useLookups } from '../lib/store'
@@ -51,20 +51,20 @@ export function PublicView() {
   if (loading) return <Spinner label="Loading…" />
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl bg-ground">
-      <header className="safe-top flex flex-col items-center px-4 pb-6 pt-7">
+    <div className="min-h-dvh bg-ground">
+      {/* Full-bleed brand band, edge to edge at every width. The wordmark is
+          transparent so it sits on the blue rather than carrying its own block
+          of it; only the content below is width-capped for readability. */}
+      <header className="safe-top bg-brand px-4 pb-7 pt-8">
         <img
-          src="/brand/wordmark.png"
+          src="/brand/wordmark-white.png"
           alt={org?.name ?? 'Bookends Hospitality'}
-          className="h-auto w-[210px] rounded-lg"
+          className="mx-auto h-auto w-[230px] max-w-[70%]"
         />
-        <span className="mt-3 flex items-center gap-1.5 rounded-full bg-neutral-bg px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-          <Eye size={13} /> View only
-        </span>
       </header>
 
       {docsLoading ? <Spinner /> : (
-        <div className="space-y-3 px-4 pb-10">
+        <div className="mx-auto max-w-2xl space-y-3 px-4 pb-10 pt-5">
           {brands.map((brand) => (
             <BrandPanel
               key={brand.id}
