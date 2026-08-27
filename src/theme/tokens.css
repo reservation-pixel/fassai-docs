@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/*
+ * Palette derived from the Bookends logo (#00249C sampled from the supplied
+ * artwork) over the warm neutral ground called for in design.md §9.
+ */
+@theme {
+  --color-brand: #00249c;
+  --color-brand-dark: #001a73;
+  --color-brand-light: #e8ecfa;
+  --color-brand-tint: #f2f5fd;
+
+  --color-ground: #faf8f5;
+  --color-surface: #ffffff;
+  --color-line: #ece7e0;
+  --color-line-strong: #ddd6cc;
+
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #6b6b6b;
+  --color-ink-faint: #9a948c;
+
+  --color-valid: #0f7b3f;
+  --color-valid-bg: #e6f4ec;
+  --color-expiring: #b45309;
+  --color-expiring-bg: #fdf0e0;
+  --color-expired: #b91c1c;
+  --color-expired-bg: #fdeaea;
+  --color-neutral: #6b6b6b;
+  --color-neutral-bg: #f1efec;
+
+  --radius-card: 16px;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* design.md §10 — the phone is the primary surface. */
+    overscroll-behavior-y: none;
+  }
+
+  /* rules.md §11 — every primary action reachable by touch. */
+  button, a, [role='button'], input, select, textarea {
+    min-height: 44px;
+  }
+  button.compact, a.compact, [role='button'].compact {
+    min-height: 0;
+  }
+
+  /* Keep native date pickers usable on iOS without zoom. */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+@layer utilities {
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+  .card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line);
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+
+  .press {
+    transition: transform 120ms ease, background-color 120ms ease;
+  }
+  .press:active { transform: scale(0.98); }
+}

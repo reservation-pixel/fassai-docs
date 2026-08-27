@@ -1,0 +1,84 @@
+# Bookends Hospitality — Documents Hub
+
+A mobile-first PWA for keeping outlet-wise FSSAI licences, statutory certificates and
+other operational records in one place, with expiry tracking that never goes stale.
+
+```
+Bookends Hospitality            (organization)
+├── Capiche                     (brand) → outlets → documents
+├── Aiko                        (brand) → outlets → documents
+└── Beshak                      (brand) → outlets → documents
+```
+
+Documents attach at outlet level (FSSAI, trade licence, fire NOC), brand level
+(trademark), or company level (incorporation, PAN/TAN, insurance).
+
+## Running it
+
+```bash
+npm install
+npm run dev        # then open the Network URL on your phone
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server, reachable over the LAN |
+| `npm run build` | Typecheck + production build |
+| `npm run preview` | Serve the production build |
+| `npm run test` | Domain-logic tests |
+| `npm run typecheck` | TypeScript only |
+
+## Where documents live right now
+
+**This build stores every file in the browser's IndexedDB on one device.** It does
+not sync between phones, and clearing site data erases it. Keep your originals until
+the server backend is connected. The login screen is a role picker, not
+authentication — it exists so permission gating can be checked.
+
+## Layout
+
+```
+src/
+  data/
+    types.ts        entities
+    repository.ts   ← the interface every screen talks to
+    local/          IndexedDB implementation
+    seed.ts         org, the three brands, 34 document types
+  domain/
+    expiry.ts       status engine — rules.md §3
+    permissions.ts  role matrix — rules.md §5
+    files.ts        magic-byte upload validation — rules.md §8
+  components/       shell, cards, primitives
+  screens/          one file per screen
+```
+
+### Swapping in a real backend
+
+Screens import only `data/repository.ts`. To move off local storage, implement that
+interface against the API and change one line in `src/data/index.ts`:
+
+```ts
+export const repository: Repository = new ApiRepository(import.meta.env.VITE_API_URL)
+```
+
+No screen changes. The interface was shaped around `architecture.md` §8, so the
+methods map onto the planned endpoints.
+
+## Rules the code enforces
+
+- **Expiry status is always computed** from the expiry date, never stored — a stored
+  status goes stale the moment the clock ticks. (`domain/expiry.ts`)
+- **Uploads are typed by magic bytes**, not the file extension: a `.docx` renamed to
+  `.pdf` is rejected. (`domain/files.ts`)
+- **Replacing a document keeps every earlier version** and its file. (`local/repo.ts`)
+- **Archive before delete**; audit history survives permanent deletion.
+- **Each expiry milestone notifies once** — 30, 15, 7, 1 days and on expiry.
+- **Every mutation writes an audit entry** with actor, action, target and timestamp.
+
+Specs live in [prd.md](prd.md), [architecture.md](architecture.md),
+[design.md](design.md), [rules.md](rules.md) and [phases.md](phases.md).
+
+## Still to build
+
+Real authentication, server-side authorisation, signed URLs, email and push delivery,
+background jobs, multi-device sync and backups — see `architecture.md`.
