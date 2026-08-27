@@ -36,7 +36,7 @@ export function ViewBrands() {
                    * the header; the width term stops them going wide on a short
                    * landscape screen. aspect-square keeps each one cubic.
                    */
-                  style={{ width: 'min(62vw, calc((100dvh - 17rem) / 3.25))' }}
+                  style={{ width: 'min(62vw, calc((100dvh - 18rem) / 3.25))' }}
                   className="press card flex aspect-square items-center justify-center overflow-hidden p-3"
                 >
                   {brand.logo ? (
