@@ -1,7 +1,12 @@
 {
   "name": "bookends-docs-hub",
+  "private": true,
   "version": "0.1.0",
   "description": "Bookends Hospitality — outlet-wise document & compliance hub (PWA)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
@@ -9,15 +14,6 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/reservation-pixel/fassai-docs.git"
-  },
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/reservation-pixel/fassai-docs/issues"
-  },
-  "homepage": "https://github.com/reservation-pixel/fassai-docs#readme",
   "dependencies": {
     "idb": "^8.0.3",
     "lucide-react": "^1.34.0",
@@ -37,6 +33,5 @@
     "vite": "^8.2.2",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.11"
-  },
-  "private": true
+  }
 }

@@ -46,31 +46,17 @@ below. An unknown URL lands back on the dashboard.
 **There is no login.** Anyone with the address sees every document. That is the
 deliberate shape of this build; see *Deploying* before sharing the URL.
 
-## Deploying to Vercel
+## Deploying
 
-```bash
-npm i -g vercel        # once
-vercel                 # preview deploy
-vercel --prod          # production
-```
+See **[DEPLOY.md](DEPLOY.md)** for the full guide.
 
-Or connect the repo in the Vercel dashboard — `vercel.json` already sets the
-build command, output directory and the SPA rewrite, so no configuration is
-needed.
+Short version: `npm i -g vercel && vercel --prod`. `vercel.json` already declares
+the build command, output directory and SPA rewrite.
 
-Two things to know before you share the link:
-
-1. **The documents ship with the build.** `Documents/` is committed and the Vite
-   plugin copies it into `dist/` at build time. That is why the folder is *not*
-   gitignored — a build from a repo without it would deploy an empty dashboard.
-   **Keep the repository private:** it contains real licences with licence
-   numbers and your registered address.
-2. **The deployed site is public to anyone with the URL.** There is no password.
-   `vercel.json` sets `X-Robots-Tag: noindex` so it stays out of search results,
-   but that is not access control. For real protection use Vercel's password
-   protection or SSO on the project, or wait for the server backend.
-
-To publish new documents: add them to `Documents/`, commit, and redeploy.
+**Before you push anywhere:** the repo currently contains real FSSAI
+certificates, and `reservation-pixel/fassai-docs` on GitHub is **public**.
+DEPLOY.md opens with the two ways to handle that. The deployed site also has no
+login — anyone with the URL sees everything.
 
 ## The admin side
 

@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+.vercel
+.DS_Store
+*.local
+# Documents/ is deliberately NOT listed: the build reads it to produce the
+# dashboard's contents. See DEPLOY.md.
