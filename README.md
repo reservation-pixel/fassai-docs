@@ -35,10 +35,12 @@ npm run dev        # then open the Network URL on your phone
 ## The view-only page
 
 `/view` (also linked from **More**) is a read-only surface for someone who should
-see the records but change nothing — an auditor, a landlord, a consultant. Header,
-the three brands, each outlet as a panel that opens to reveal its documents. No
-bottom nav, no add button, and no edit, replace, archive or delete anywhere. A
-document opens in a preview sheet with its metadata and a download.
+see the records but change nothing — an auditor, a landlord, a consultant.
+
+A centred wordmark, then one div per brand. Tap a brand to reveal its outlets;
+tap an outlet to reveal its documents; tap a document for a preview sheet with
+its metadata and a download. No bottom nav, no add button, and no edit, replace,
+archive or delete anywhere.
 
 It is **not a shareable link yet**: it reads the same browser-local storage as the
 admin app, so it only works on the device that holds the documents, and it has no

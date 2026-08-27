@@ -1,18 +1,21 @@
 /**
  * Read-only view.
  *
- * A single scrolling page for someone who should see the records but change
- * nothing — an auditor, a landlord, a consultant. No bottom nav, no add button,
- * no edit/replace/archive/delete anywhere. Documents open in a preview sheet
- * rather than navigating, so the page never loses its place.
+ * A single page for someone who should see the records but change nothing — an
+ * auditor, a landlord, a consultant. Centred wordmark, then one div per brand.
+ * Tap a brand to reveal its outlets; tap an outlet to reveal its documents.
+ * No bottom nav, no add button, and nothing anywhere that mutates a document.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { Briefcase, ChevronDown, Download, FileText, MapPin, Eye } from 'lucide-react'
+import { Briefcase, ChevronDown, Download, Eye, FileText, MapPin } from 'lucide-react'
 import { repository } from '../data'
-import type { Doc, DocumentVersion } from '../data/types'
+import type { Brand, Doc, DocumentVersion, Outlet } from '../data/types'
 import { useApp, useLookups } from '../lib/store'
 import { useDocuments } from '../lib/useDocuments'
-import { countCompliance, documentStatus, expiryLabel, formatDate, formatDateTime, STATUS_SEVERITY } from '../domain/expiry'
+import {
+  countCompliance, documentStatus, expiryLabel, formatDate, formatDateTime, STATUS_SEVERITY,
+  type ComplianceCounts,
+} from '../domain/expiry'
 import { formatBytes, isImage, isPdf } from '../domain/files'
 import { Button, Sheet, Spinner, StatusPill } from '../components/ui'
 
@@ -20,11 +23,12 @@ export function PublicView() {
   const { org, brands, outlets, settings, loading } = useApp()
   const { type: findType } = useLookups()
   const { docs, loading: docsLoading } = useDocuments()
-  const [open, setOpen] = useState<Set<string>>(new Set())
+  const [openBrands, setOpenBrands] = useState<Set<string>>(new Set())
+  const [openOutlets, setOpenOutlets] = useState<Set<string>>(new Set())
   const [preview, setPreview] = useState<Doc | null>(null)
 
-  const toggle = (id: string) =>
-    setOpen((prev) => {
+  const toggle = (set: (fn: (s: Set<string>) => Set<string>) => void, id: string) =>
+    set((prev) => {
       const next = new Set(prev)
       next.has(id) ? next.delete(id) : next.add(id)
       return next
@@ -37,114 +41,62 @@ export function PublicView() {
     return sa - sb || (a.expiryDate ?? 'z').localeCompare(b.expiryDate ?? 'z')
   })
 
-  const companyDocs = useMemo(() => sortDocs(docs.filter((d) => d.scope === 'organization')), [docs, settings.warningWindowDays])
+  const companyDocs = useMemo(
+    () => sortDocs(docs.filter((d) => d.scope === 'organization')),
+    [docs, settings.warningWindowDays],
+  )
+
+  const typeName = (d: Doc) => findType(d.typeId)?.name ?? 'Document'
 
   if (loading) return <Spinner label="Loading…" />
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl bg-ground">
-      <header className="safe-top sticky top-0 z-30 border-b border-line bg-ground/95 px-4 pb-3 pt-4 backdrop-blur">
-        <div className="flex items-center gap-3">
-          <img src="/brand/logo.jpg" alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
-          <h1 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight text-ink">
-            {org?.name ?? 'Bookends Hospitality'}
-          </h1>
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-neutral-bg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-            <Eye size={13} /> View only
-          </span>
-        </div>
+      <header className="safe-top flex flex-col items-center px-4 pb-6 pt-7">
+        <img
+          src="/brand/wordmark.png"
+          alt={org?.name ?? 'Bookends Hospitality'}
+          className="h-auto w-[210px] rounded-lg"
+        />
+        <span className="mt-3 flex items-center gap-1.5 rounded-full bg-neutral-bg px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+          <Eye size={13} /> View only
+        </span>
       </header>
 
       {docsLoading ? <Spinner /> : (
-        <div className="space-y-7 px-4 py-5">
-          {brands.map((brand) => {
-            const brandOutlets = outlets.filter((o) => o.brandId === brand.id)
-            const brandDocs = docs.filter((d) => d.brandId === brand.id)
-            const brandLevel = sortDocs(brandDocs.filter((d) => d.scope === 'brand'))
-            const counts = countCompliance(brandDocs, settings.warningWindowDays)
+        <div className="space-y-3 px-4 pb-10">
+          {brands.map((brand) => (
+            <BrandPanel
+              key={brand.id}
+              brand={brand}
+              outlets={outlets.filter((o) => o.brandId === brand.id)}
+              docs={docs}
+              expanded={openBrands.has(brand.id)}
+              onToggle={() => toggle(setOpenBrands, brand.id)}
+              openOutlets={openOutlets}
+              onToggleOutlet={(id) => toggle(setOpenOutlets, id)}
+              onOpenDoc={setPreview}
+              sortDocs={sortDocs}
+              typeName={typeName}
+              warningWindowDays={settings.warningWindowDays}
+            />
+          ))}
 
-            return (
-              <section key={brand.id}>
-                <div className="mb-2.5 flex items-center gap-2.5 px-1">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-[11px] font-bold text-white">
-                    {brand.code}
-                  </span>
-                  <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold text-ink">{brand.name}</h2>
-                  <span className="shrink-0 text-[12px] text-ink-muted">
-                    {counts.total} doc{counts.total === 1 ? '' : 's'}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {brandOutlets.length === 0 && brandLevel.length === 0 && (
-                    <p className="card px-4 py-4 text-[13px] text-ink-muted">No outlets yet.</p>
-                  )}
-
-                  {brandOutlets.map((outlet) => {
-                    const outletDocs = sortDocs(docs.filter((d) => d.outletId === outlet.id))
-                    const c = countCompliance(outletDocs, settings.warningWindowDays)
-                    return (
-                      <OutletPanel
-                        key={outlet.id}
-                        id={outlet.id}
-                        title={outlet.name}
-                        subtitle={outlet.city || outlet.address || 'Location not set'}
-                        docs={outletDocs}
-                        counts={c}
-                        expanded={open.has(outlet.id)}
-                        onToggle={() => toggle(outlet.id)}
-                        onOpenDoc={setPreview}
-                        typeName={(d) => findType(d.typeId)?.name ?? 'Document'}
-                        warningWindowDays={settings.warningWindowDays}
-                      />
-                    )
-                  })}
-
-                  {brandLevel.length > 0 && (
-                    <OutletPanel
-                      id={`brand-${brand.id}`}
-                      title={`${brand.name} — brand documents`}
-                      subtitle="Held at brand level"
-                      icon={Briefcase}
-                      docs={brandLevel}
-                      counts={countCompliance(brandLevel, settings.warningWindowDays)}
-                      expanded={open.has(`brand-${brand.id}`)}
-                      onToggle={() => toggle(`brand-${brand.id}`)}
-                      onOpenDoc={setPreview}
-                      typeName={(d) => findType(d.typeId)?.name ?? 'Document'}
-                      warningWindowDays={settings.warningWindowDays}
-                    />
-                  )}
-                </div>
-              </section>
-            )
-          })}
-
+          {/*
+            The brands are the whole structure. A company div appears only when
+            there are company-level records, so they are never silently dropped.
+          */}
           {companyDocs.length > 0 && (
-            <section>
-              <div className="mb-2.5 flex items-center gap-2.5 px-1">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-[11px] font-bold text-white">
-                  CO
-                </span>
-                <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold text-ink">Company</h2>
-                <span className="shrink-0 text-[12px] text-ink-muted">
-                  {companyDocs.length} doc{companyDocs.length === 1 ? '' : 's'}
-                </span>
-              </div>
-              <OutletPanel
-                id="company"
-                title="Company documents"
-                subtitle={org?.name ?? 'Bookends Hospitality'}
-                icon={Briefcase}
-                docs={companyDocs}
-                counts={countCompliance(companyDocs, settings.warningWindowDays)}
-                expanded={open.has('company')}
-                onToggle={() => toggle('company')}
-                onOpenDoc={setPreview}
-                typeName={(d) => findType(d.typeId)?.name ?? 'Document'}
-                warningWindowDays={settings.warningWindowDays}
-              />
-            </section>
+            <CompanyPanel
+              name={org?.name ?? 'Bookends Hospitality'}
+              docs={companyDocs}
+              counts={countCompliance(companyDocs, settings.warningWindowDays)}
+              expanded={openBrands.has('company')}
+              onToggle={() => toggle(setOpenBrands, 'company')}
+              onOpenDoc={setPreview}
+              typeName={typeName}
+              warningWindowDays={settings.warningWindowDays}
+            />
           )}
         </div>
       )}
@@ -154,25 +106,160 @@ export function PublicView() {
   )
 }
 
-function OutletPanel({
-  id, title, subtitle, docs, counts, expanded, onToggle, onOpenDoc, typeName, warningWindowDays,
-  icon: Icon = MapPin,
+function BrandPanel({
+  brand, outlets, docs, expanded, onToggle, openOutlets, onToggleOutlet,
+  onOpenDoc, sortDocs, typeName, warningWindowDays,
 }: {
-  id: string
-  title: string
-  subtitle: string
-  icon?: typeof MapPin
+  brand: Brand
+  outlets: Outlet[]
   docs: Doc[]
-  counts: { total: number; valid: number; expiring: number; expired: number }
+  expanded: boolean
+  onToggle: () => void
+  openOutlets: Set<string>
+  onToggleOutlet: (id: string) => void
+  onOpenDoc: (d: Doc) => void
+  sortDocs: (l: Doc[]) => Doc[]
+  typeName: (d: Doc) => string
+  warningWindowDays: number
+}) {
+  const brandDocs = docs.filter((d) => d.brandId === brand.id)
+  const counts = countCompliance(brandDocs, warningWindowDays)
+  const brandLevel = sortDocs(brandDocs.filter((d) => d.scope === 'brand'))
+  const panelId = `brand-panel-${brand.id}`
+
+  return (
+    <div className="card overflow-hidden p-0">
+      <button
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        className="press flex w-full items-center gap-3 p-4 text-left"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-[13px] font-bold text-white">
+          {brand.code}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[17px] font-bold leading-tight text-ink">{brand.name}</p>
+          {brand.cuisine && <p className="truncate text-[12px] text-ink-faint">{brand.cuisine}</p>}
+          <p className="mt-0.5 truncate text-[13px] text-ink-muted">
+            {outlets.length === 0 ? 'No outlets' : `${outlets.length} outlet${outlets.length === 1 ? '' : 's'}`}
+            {' · '}{counts.total} document{counts.total === 1 ? '' : 's'}
+          </p>
+        </div>
+        <StatusTallies counts={counts} />
+        <ChevronDown
+          size={20}
+          className={`shrink-0 text-ink-faint transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {expanded && (
+        <div id={panelId} className="border-t border-line bg-ground/50">
+          {outlets.length === 0 && brandLevel.length === 0 ? (
+            <p className="px-4 py-5 text-center text-[13px] text-ink-muted">
+              No outlets have been added for {brand.name} yet.
+            </p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {outlets.map((outlet) => (
+                <OutletRow
+                  key={outlet.id}
+                  id={outlet.id}
+                  title={outlet.name}
+                  subtitle={outlet.city || outlet.address || 'Location not set'}
+                  docs={sortDocs(docs.filter((d) => d.outletId === outlet.id))}
+                  expanded={openOutlets.has(outlet.id)}
+                  onToggle={() => onToggleOutlet(outlet.id)}
+                  onOpenDoc={onOpenDoc}
+                  typeName={typeName}
+                  warningWindowDays={warningWindowDays}
+                />
+              ))}
+              {brandLevel.length > 0 && (
+                <OutletRow
+                  id={`brandlevel-${brand.id}`}
+                  title="Brand documents"
+                  subtitle="Held at brand level"
+                  icon={Briefcase}
+                  docs={brandLevel}
+                  expanded={openOutlets.has(`brandlevel-${brand.id}`)}
+                  onToggle={() => onToggleOutlet(`brandlevel-${brand.id}`)}
+                  onOpenDoc={onOpenDoc}
+                  typeName={typeName}
+                  warningWindowDays={warningWindowDays}
+                />
+              )}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CompanyPanel({
+  name, docs, counts, expanded, onToggle, onOpenDoc, typeName, warningWindowDays,
+}: {
+  name: string
+  docs: Doc[]
+  counts: ComplianceCounts
   expanded: boolean
   onToggle: () => void
   onOpenDoc: (d: Doc) => void
   typeName: (d: Doc) => string
   warningWindowDays: number
 }) {
-  const panelId = `panel-${id}`
   return (
     <div className="card overflow-hidden p-0">
+      <button
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls="company-panel"
+        className="press flex w-full items-center gap-3 p-4 text-left"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
+          <Briefcase size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[17px] font-bold leading-tight text-ink">Company</p>
+          <p className="mt-0.5 truncate text-[13px] text-ink-muted">
+            {name} · {counts.total} document{counts.total === 1 ? '' : 's'}
+          </p>
+        </div>
+        <StatusTallies counts={counts} />
+        <ChevronDown
+          size={20}
+          className={`shrink-0 text-ink-faint transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {expanded && (
+        <div id="company-panel" className="border-t border-line bg-ground/50 px-3 py-1">
+          <DocList docs={docs} onOpenDoc={onOpenDoc} typeName={typeName} warningWindowDays={warningWindowDays} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function OutletRow({
+  id, title, subtitle, docs, expanded, onToggle, onOpenDoc, typeName, warningWindowDays,
+  icon: Icon = MapPin,
+}: {
+  id: string
+  title: string
+  subtitle: string
+  docs: Doc[]
+  expanded: boolean
+  onToggle: () => void
+  onOpenDoc: (d: Doc) => void
+  typeName: (d: Doc) => string
+  warningWindowDays: number
+  icon?: typeof MapPin
+}) {
+  const counts = countCompliance(docs, warningWindowDays)
+  const panelId = `outlet-panel-${id}`
+  return (
+    <li>
       <button
         onClick={onToggle}
         aria-expanded={expanded}
@@ -180,53 +267,64 @@ function OutletPanel({
         className="press flex w-full items-center gap-3 px-4 py-3.5 text-left"
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink">{title}</p>
+          <p className="truncate text-[15px] font-semibold text-ink">{title}</p>
           <p className="mt-0.5 flex items-center gap-1 truncate text-[12.5px] text-ink-muted">
             <Icon size={12} className="shrink-0" />
             {subtitle}
           </p>
         </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {counts.expired > 0 && <Tally n={counts.expired} cls="bg-expired-bg text-expired" />}
-          {counts.expiring > 0 && <Tally n={counts.expiring} cls="bg-expiring-bg text-expiring" />}
-          {counts.expired === 0 && counts.expiring === 0 && counts.total > 0 && (
-            <Tally n={counts.total} cls="bg-valid-bg text-valid" />
-          )}
-          {counts.total === 0 && <span className="text-[12px] text-ink-faint">Empty</span>}
-        </div>
-
+        <StatusTallies counts={counts} />
         <ChevronDown
-          size={18}
+          size={17}
           className={`shrink-0 text-ink-faint transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
         />
       </button>
-
       {expanded && (
-        <div id={panelId} className="border-t border-line bg-ground/40 px-3 py-2">
-          {docs.length === 0 ? (
-            <p className="px-1 py-3 text-center text-[13px] text-ink-muted">No documents filed here yet.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {docs.map((d) => (
-                <li key={d.id}>
-                  <button onClick={() => onOpenDoc(d)} className="press flex w-full items-center gap-3 px-1 py-3 text-left">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-light text-brand">
-                      <FileText size={16} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-ink">{d.name}</p>
-                      <p className="truncate text-[12px] text-ink-muted">
-                        {typeName(d)} · {expiryLabel(d.expiryDate)}
-                      </p>
-                    </div>
-                    <StatusPill status={documentStatus(d, warningWindowDays)} size="sm" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+        <div id={panelId} className="border-t border-line bg-surface px-3 py-1">
+          <DocList docs={docs} onOpenDoc={onOpenDoc} typeName={typeName} warningWindowDays={warningWindowDays} />
         </div>
+      )}
+    </li>
+  )
+}
+
+function DocList({ docs, onOpenDoc, typeName, warningWindowDays }: {
+  docs: Doc[]
+  onOpenDoc: (d: Doc) => void
+  typeName: (d: Doc) => string
+  warningWindowDays: number
+}) {
+  if (docs.length === 0) {
+    return <p className="px-1 py-4 text-center text-[13px] text-ink-muted">No documents filed here yet.</p>
+  }
+  return (
+    <ul className="divide-y divide-line">
+      {docs.map((d) => (
+        <li key={d.id}>
+          <button onClick={() => onOpenDoc(d)} className="press flex w-full items-center gap-3 px-1 py-3 text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-light text-brand">
+              <FileText size={16} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-medium text-ink">{d.name}</p>
+              <p className="truncate text-[12px] text-ink-muted">{typeName(d)} · {expiryLabel(d.expiryDate)}</p>
+            </div>
+            <StatusPill status={documentStatus(d, warningWindowDays)} size="sm" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function StatusTallies({ counts }: { counts: ComplianceCounts }) {
+  if (counts.total === 0) return <span className="shrink-0 text-[12px] text-ink-faint">Empty</span>
+  return (
+    <div className="flex shrink-0 items-center gap-1.5">
+      {counts.expired > 0 && <Tally n={counts.expired} cls="bg-expired-bg text-expired" />}
+      {counts.expiring > 0 && <Tally n={counts.expiring} cls="bg-expiring-bg text-expiring" />}
+      {counts.expired === 0 && counts.expiring === 0 && (
+        <Tally n={counts.total} cls="bg-valid-bg text-valid" />
       )}
     </div>
   )
