@@ -3,7 +3,7 @@
  * a lightbox. Read-only throughout — nothing here mutates a document.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { FileText, FolderOpen, Image as ImageIcon } from 'lucide-react'
 import { repository } from '../../data'
 import type { Doc } from '../../data/types'
@@ -45,14 +45,7 @@ export function ViewDocuments() {
   const [open, setOpen] = useState<Doc | null>(null)
 
   if (loading) return <Spinner />
-  if (!brand || (!outlet && !isBrandLevel)) {
-    return (
-      <ViewPage>
-        <ViewHeader back={`/view/${brandId}`} />
-        <ViewBody><EmptyState title="Outlet not found" /></ViewBody>
-      </ViewPage>
-    )
-  }
+  if (!brand || (!outlet && !isBrandLevel)) return <Navigate to="/" replace />
 
   const isPrep = brand.kind === 'prep'
   const title = isBrandLevel ? (isPrep ? brand.name : 'Brand documents') : outlet!.name
@@ -62,7 +55,7 @@ export function ViewDocuments() {
 
   return (
     <ViewPage>
-      <ViewHeader back={isPrep ? '/view' : `/view/${brandId}`} title={title} />
+      <ViewHeader back={isPrep ? '/' : `/${brandId}`} title={title} />
       <ViewBody>
         <p className="mb-3 px-1 text-[13px] text-ink-muted">{subtitle}</p>
 

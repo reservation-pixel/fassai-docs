@@ -18,19 +18,12 @@ export function ViewOutlets() {
 
   if (loading) return <Spinner />
   // Prep kitchens hold documents directly; there is no outlet level to show.
-  if (brand?.kind === 'prep') return <Navigate to={`/view/${brandId}/brand`} replace />
-  if (!brand) {
-    return (
-      <ViewPage>
-        <ViewHeader back="/view" />
-        <ViewBody><EmptyState title="Brand not found" /></ViewBody>
-      </ViewPage>
-    )
-  }
+  if (brand?.kind === 'prep') return <Navigate to={`/${brandId}/brand`} replace />
+  if (!brand) return <Navigate to="/" replace />
 
   return (
     <ViewPage>
-      <ViewHeader back="/view" title={brand.name} />
+      <ViewHeader back="/" title={brand.name} />
       <ViewBody>
         <div className="mb-4 flex items-center gap-3">
           {brand.logo && <img src={brand.logo} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />}
@@ -49,7 +42,7 @@ export function ViewOutlets() {
             {brandOutlets.map((outlet) => (
               <Row
                 key={outlet.id}
-                to={`/view/${brand.id}/${outlet.id}`}
+                to={`/${brand.id}/${outlet.id}`}
                 title={outlet.name}
                 subtitle={outlet.city || outlet.address || 'Location not set'}
                 counts={countCompliance(docs.filter((d) => d.outletId === outlet.id), settings.warningWindowDays)}
@@ -57,7 +50,7 @@ export function ViewOutlets() {
             ))}
             {brandLevel.length > 0 && (
               <Row
-                to={`/view/${brand.id}/brand`}
+                to={`/${brand.id}/brand`}
                 title="Brand documents"
                 subtitle="Held at brand level"
                 icon={Briefcase}

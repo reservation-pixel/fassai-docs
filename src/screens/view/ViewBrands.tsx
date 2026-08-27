@@ -28,7 +28,7 @@ export function ViewBrands() {
               {restaurants.map((brand) => (
                 <Link
                   key={brand.id}
-                  to={`/view/${brand.id}`}
+                  to={`/${brand.id}`}
                   aria-label={brand.name}
                   /*
                    * Sizes itself to the screen: the height term keeps all three
@@ -56,7 +56,7 @@ export function ViewBrands() {
                   <Link
                     key={prep.id}
                     /* No outlets beneath a prep kitchen, so straight to its documents. */
-                    to={`/view/${prep.id}/brand`}
+                    to={`/${prep.id}/brand`}
                     className="press card flex flex-col items-center justify-center gap-1.5 px-2 py-4 text-center"
                   >
                     <ChefHat size={20} className="text-brand" />

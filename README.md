@@ -32,20 +32,52 @@ npm run dev        # then open the Network URL on your phone
 | `npm run test` | Domain-logic tests |
 | `npm run typecheck` | TypeScript only |
 
-## The view-only page
+## The dashboard
 
-`/view` (also linked from **More**) is a read-only surface for someone who should
-see the records but change nothing — an auditor, a landlord, a consultant.
+`/` is the whole site: a full-width brand header, one cubic logo tile per brand
+stacked and sized to the screen, and the two prep kitchens as a pair beneath.
+Tap a brand for its outlets, an outlet for its documents, and a document to open
+it in the PDF viewer. A prep kitchen goes straight to its documents.
 
-A full-width brand header, then one cubic logo tile per brand, stacked and sized
-to the screen, with the two prep kitchens as a pair beneath. Tap a brand for its
-outlets, an outlet for its documents, and a document to open it in the PDF
-viewer; a prep kitchen goes straight to its documents. No bottom nav, no add button, and no
-edit, replace, archive or delete anywhere.
+It is entirely read-only — there is no upload, edit, replace, archive or delete
+anywhere, and no navigation chrome. Content comes from the `Documents/` folder
+below. An unknown URL lands back on the dashboard.
 
-It is **not a shareable link yet**: it reads the same browser-local storage as the
-admin app, so it only works on the device that holds the documents, and it has no
-password. Real sharing needs the backend and signed URLs (`rules.md` §9).
+**There is no login.** Anyone with the address sees every document. That is the
+deliberate shape of this build; see *Deploying* before sharing the URL.
+
+## Deploying to Vercel
+
+```bash
+npm i -g vercel        # once
+vercel                 # preview deploy
+vercel --prod          # production
+```
+
+Or connect the repo in the Vercel dashboard — `vercel.json` already sets the
+build command, output directory and the SPA rewrite, so no configuration is
+needed.
+
+Two things to know before you share the link:
+
+1. **The documents ship with the build.** `Documents/` is committed and the Vite
+   plugin copies it into `dist/` at build time. That is why the folder is *not*
+   gitignored — a build from a repo without it would deploy an empty dashboard.
+   **Keep the repository private:** it contains real licences with licence
+   numbers and your registered address.
+2. **The deployed site is public to anyone with the URL.** There is no password.
+   `vercel.json` sets `X-Robots-Tag: noindex` so it stays out of search results,
+   but that is not access control. For real protection use Vercel's password
+   protection or SSO on the project, or wait for the server backend.
+
+To publish new documents: add them to `Documents/`, commit, and redeploy.
+
+## The admin side
+
+The admin app — upload, edit, expiry dashboard, notifications, audit log, roles —
+is **parked, not deleted**. Every screen still lives in `src/screens` and still
+typechecks on each build, so it cannot rot. `src/App.tsx` carries the commented
+route block and the steps to bring it back under an `/admin` prefix.
 
 ## The Documents folder
 

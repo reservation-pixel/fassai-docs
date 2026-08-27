@@ -3,10 +3,4 @@ dist
 dev-dist
 .DS_Store
 *.local
-
-# Real statutory documents stay out of source control: they carry licence
-# numbers, addresses and company details, and anything committed lives in git
-# history for good. The folder structure is kept; the files are not.
-# To version them deliberately, delete these two lines.
-Documents/**
-!Documents/**/.gitkeep
+.vercel

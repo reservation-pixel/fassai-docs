@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { documentsFolder } from './tools/documents-folder-plugin'
+import { documentsFolder } from './tools/documents-folder-plugin.ts'
 
 export default defineConfig({
   server: {
