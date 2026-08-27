@@ -6,7 +6,8 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { initRepository, repository } from '../data'
-import type { Brand, DocumentCategory, DocumentType, Organization, Outlet, Settings, User } from '../data/types'
+import { useFolderDocs } from './useFolderDocs'
+import type { Brand, Doc, DocumentCategory, DocumentType, Organization, Outlet, Settings, User } from '../data/types'
 
 interface AppState {
   loading: boolean
@@ -18,6 +19,10 @@ interface AppState {
   types: DocumentType[]
   user: User | null
   unreadCount: number
+  /** Documents mirrored from the Documents/ folder — read-only. */
+  folderDocs: Doc[]
+  /** Folder files that match no brand or outlet, so they can be reported. */
+  folderUnmatched: { path: string; reason: string }[]
   refresh: () => Promise<void>
   refreshNotifications: () => Promise<void>
   setUser: (id: string) => Promise<void>
@@ -73,10 +78,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true }
   }, [refresh, refreshNotifications])
 
+  const { docs: folderDocs, unmatched: folderUnmatched } = useFolderDocs(brands, outlets, types)
+
   const value = useMemo<AppState>(() => ({
     loading, org, settings, brands, outlets, categories, types, user,
-    unreadCount, refresh, refreshNotifications, setUser,
-  }), [loading, org, settings, brands, outlets, categories, types, user, unreadCount, refresh, refreshNotifications, setUser])
+    unreadCount, folderDocs, folderUnmatched, refresh, refreshNotifications, setUser,
+  }), [loading, org, settings, brands, outlets, categories, types, user, unreadCount,
+       folderDocs, folderUnmatched, refresh, refreshNotifications, setUser])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

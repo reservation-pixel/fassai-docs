@@ -16,7 +16,9 @@ import { Activity } from './screens/Activity'
 import { People } from './screens/People'
 import { DocumentTypes } from './screens/DocumentTypes'
 import { Login } from './screens/Login'
-import { PublicView } from './screens/PublicView'
+import { ViewBrands } from './screens/view/ViewBrands'
+import { ViewOutlets } from './screens/view/ViewOutlets'
+import { ViewDocuments } from './screens/view/ViewDocuments'
 
 function Gate() {
   const { loading } = useApp()
@@ -45,7 +47,10 @@ function Gate() {
         <Route path="/people" element={<People />} />
         <Route path="/types" element={<DocumentTypes />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/view" element={<PublicView />} />
+        {/* Read-only surface: brands → outlets → documents, each its own page. */}
+        <Route path="/view" element={<ViewBrands />} />
+        <Route path="/view/:brandId" element={<ViewOutlets />} />
+        <Route path="/view/:brandId/:outletId" element={<ViewDocuments />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

@@ -114,9 +114,16 @@ export interface DocumentVersion {
   note?: string
 }
 
+/** Where a document's bytes come from. */
+export type DocSource = 'upload' | 'folder'
+
 export interface Doc {
   id: ID
   orgId: ID
+  /** 'folder' documents mirror the Documents/ folder and are read-only. */
+  source?: DocSource
+  /** Set for folder documents: the URL their bytes are served from. */
+  fileUrl?: string
   scope: DocumentScope
   /** Set when scope is 'brand' or 'outlet'. */
   brandId?: ID

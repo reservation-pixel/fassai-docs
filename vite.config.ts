@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { documentsFolder } from './tools/documents-folder-plugin'
 
 export default defineConfig({
   server: {
@@ -15,6 +16,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    documentsFolder(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['brand/logo.jpg', 'brand/apple-touch-icon.png'],
@@ -37,6 +39,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
         navigateFallback: 'index.html',
+        // The Documents folder is read live; caching it would hide new files.
+        navigateFallbackDenylist: [/^\/documents-files\//, /^\/documents-manifest\.json$/],
       },
     }),
   ],
