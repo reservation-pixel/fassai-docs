@@ -6,7 +6,7 @@ import { useApp, useLookups } from '../lib/store'
 import { useDocuments } from '../lib/useDocuments'
 import { countCompliance } from '../domain/expiry'
 import { can } from '../domain/permissions'
-import { ComplianceBar, DocumentCard, OutletCard } from '../components/cards'
+import { BrandMark, ComplianceBar, DocumentCard, OutletCard } from '../components/cards'
 import { PageHeader } from '../components/AppShell'
 import { Button, EmptyState, SectionTitle, Spinner } from '../components/ui'
 import { BrandFormSheet, OutletFormSheet } from './forms'
@@ -44,7 +44,7 @@ export function BrandDetail() {
       <div className="px-4 pt-4">
         <div className="card p-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white">{brand.code}</span>
+            <BrandMark brand={brand} size={48} />
             <div>
               <p className="font-semibold text-ink">{brandOutlets.length} outlet{brandOutlets.length === 1 ? '' : 's'}</p>
               <p className="text-[13px] text-ink-muted">{counts.total} document{counts.total === 1 ? '' : 's'} across this brand</p>

@@ -22,9 +22,9 @@ export const seedSettings: Settings = {
 
 /** The three brands. Outlets at different locations sit under each. */
 export const seedBrands: Brand[] = [
-  { id: 'brand_capiche', orgId: ORG_ID, name: 'Capiche', code: 'CAP', cuisine: 'Italian & European', sortOrder: 1, archived: false, createdAt: new Date(0).toISOString() },
-  { id: 'brand_aiko', orgId: ORG_ID, name: 'Aiko', code: 'AIK', cuisine: 'Pan-Asian & Japanese', sortOrder: 2, archived: false, createdAt: new Date(0).toISOString() },
-  { id: 'brand_beshak', orgId: ORG_ID, name: 'Beshak', code: 'BSK', cuisine: 'Bar & Kitchen', sortOrder: 3, archived: false, createdAt: new Date(0).toISOString() },
+  { id: 'brand_capiche', orgId: ORG_ID, logo: '/brand/brand-capiche.png', name: 'Capiche', code: 'CAP', cuisine: 'Italian & European', sortOrder: 1, archived: false, createdAt: new Date(0).toISOString() },
+  { id: 'brand_aiko', orgId: ORG_ID, logo: '/brand/brand-aiko.png', name: 'Aiko', code: 'AIK', cuisine: 'Pan-Asian & Japanese', sortOrder: 2, archived: false, createdAt: new Date(0).toISOString() },
+  { id: 'brand_beshak', orgId: ORG_ID, logo: '/brand/brand-beshak.png', name: 'Beshak', code: 'BSK', cuisine: 'Bar & Kitchen', sortOrder: 3, archived: false, createdAt: new Date(0).toISOString() },
 ]
 
 /**

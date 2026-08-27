@@ -40,6 +40,8 @@ export interface Brand {
   code: string
   cuisine?: string
   description?: string
+  /** Path to the brand's square logo tile. Falls back to the code chip. */
+  logo?: string
   /** Display order. Lower first; brands without one fall to the end by name. */
   sortOrder?: number
   archived: boolean

@@ -25,13 +25,42 @@ export function ComplianceBar({ counts }: { counts: ComplianceCounts }) {
   )
 }
 
+/**
+ * A brand's visual identity. Uses the brand's own logo where one exists and
+ * falls back to the code chip, so a brand added later still renders.
+ * Decorative: the brand name always sits beside it as real text.
+ */
+export function BrandMark({ brand, size = 44, className = '' }: {
+  brand: Pick<Brand, 'logo' | 'code' | 'name'>
+  size?: number
+  className?: string
+}) {
+  const box = { width: size, height: size }
+  if (brand.logo) {
+    return (
+      <img
+        src={brand.logo}
+        alt=""
+        style={box}
+        className={`shrink-0 rounded-xl object-cover ${className}`}
+      />
+    )
+  }
+  return (
+    <span
+      style={{ ...box, fontSize: Math.round(size * 0.28) }}
+      className={`flex shrink-0 items-center justify-center rounded-xl bg-brand font-bold text-white ${className}`}
+    >
+      {brand.code}
+    </span>
+  )
+}
+
 export function BrandCard({ brand, outletCount, counts }: { brand: Brand; outletCount: number; counts: ComplianceCounts }) {
   return (
     <Link to={`/brands/${brand.id}`} className="card press block p-4">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white">
-          {brand.code}
-        </div>
+        <BrandMark brand={brand} size={44} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-ink">{brand.name}</p>
           {brand.cuisine && <p className="truncate text-[12px] text-ink-faint">{brand.cuisine}</p>}

@@ -22,6 +22,7 @@ import { MILESTONES, currentMilestone, daysUntil, expiryLabel } from '../../doma
 const CURRENT_USER_KEY = 'currentUserId'
 const SEEDED_KEY = 'seededAt'
 const OUTLETS_SEEDED_KEY = 'outletsSeededAt'
+const BRAND_LOGOS_KEY = 'brandLogosSeededAt'
 
 function nowIso() {
   return new Date().toISOString()
@@ -60,6 +61,22 @@ export class LocalRepository implements Repository {
         }
       }
       await tx.objectStore('meta').put(nowIso(), OUTLETS_SEEDED_KEY)
+      await tx.done
+    }
+
+    // Brand logos arrived after the first release; backfill them onto the seeded
+    // brands, leaving alone any brand that already carries one.
+    const logosSeeded = await db.get('meta', BRAND_LOGOS_KEY)
+    if (!logosSeeded) {
+      const tx = db.transaction(['brands', 'meta'], 'readwrite')
+      const store = tx.objectStore('brands')
+      for (const seeded of seedBrands) {
+        const existing = await store.get(seeded.id)
+        if (existing && !existing.logo && seeded.logo) {
+          await store.put({ ...existing, logo: seeded.logo })
+        }
+      }
+      await tx.objectStore('meta').put(nowIso(), BRAND_LOGOS_KEY)
       await tx.done
     }
 

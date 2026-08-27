@@ -17,6 +17,7 @@ import {
   type ComplianceCounts,
 } from '../domain/expiry'
 import { formatBytes, isImage, isPdf } from '../domain/files'
+import { BrandMark } from '../components/cards'
 import { Button, Sheet, Spinner, StatusPill } from '../components/ui'
 
 export function PublicView() {
@@ -135,9 +136,7 @@ function BrandPanel({
         aria-controls={panelId}
         className="press flex w-full items-center gap-3 p-4 text-left"
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-[13px] font-bold text-white">
-          {brand.code}
-        </span>
+        <BrandMark brand={brand} size={56} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[17px] font-bold leading-tight text-ink">{brand.name}</p>
           {brand.cuisine && <p className="truncate text-[12px] text-ink-faint">{brand.cuisine}</p>}
@@ -217,8 +216,8 @@ function CompanyPanel({
         aria-controls="company-panel"
         className="press flex w-full items-center gap-3 p-4 text-left"
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
-          <Briefcase size={20} />
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-ink text-white">
+          <Briefcase size={22} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[17px] font-bold leading-tight text-ink">Company</p>
