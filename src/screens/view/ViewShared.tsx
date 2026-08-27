@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 export function ViewHeader({ back, title }: { back?: string; title?: string }) {
   const navigate = useNavigate()
   return (
-    <header className="safe-top relative bg-brand px-4 pb-6 pt-7">
+    <header className="safe-top relative bg-brand px-4 pb-3.5 pt-3.5">
       {back && (
         <button
           onClick={() => navigate(back)}
@@ -20,9 +20,9 @@ export function ViewHeader({ back, title }: { back?: string; title?: string }) {
       <img
         src="/brand/wordmark-white.png"
         alt="Bookends Hospitality"
-        className="mx-auto h-auto w-[190px] max-w-[55%]"
+        className="mx-auto h-auto w-[146px] max-w-[46%]"
       />
-      {title && <p className="mt-3 text-center text-[15px] font-semibold text-white/85">{title}</p>}
+      {title && <p className="mt-2 text-center text-[14px] font-semibold text-white/85">{title}</p>}
     </header>
   )
 }
