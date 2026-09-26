@@ -26,6 +26,7 @@ const BRAND_LOGOS_KEY = 'brandLogosSeededAt'
 const PREPS_SEEDED_KEY = 'prepsSeededAt'
 const FSSAI_RENAME_KEY = 'fssaiRenamedAt'
 const OUTLET_ALIASES_KEY = 'outletAliasesSeededAt'
+const TYPES_TOPUP_KEY = 'typesToppedUpAt'
 
 function nowIso() {
   return new Date().toISOString()
@@ -123,6 +124,19 @@ export class LocalRepository implements Repository {
         }
       }
       await tx.objectStore('meta').put(nowIso(), OUTLET_ALIASES_KEY)
+      await tx.done
+    }
+
+    // Document types added after the first release (FSSAI Application) reach
+    // existing installs here, without touching types the owner has edited.
+    const typesToppedUp = await db.get('meta', TYPES_TOPUP_KEY)
+    if (!typesToppedUp) {
+      const tx = db.transaction(['document_types', 'meta'], 'readwrite')
+      const store = tx.objectStore('document_types')
+      for (const t of seedDocumentTypes) {
+        if (!(await store.get(t.id))) await store.put(t)
+      }
+      await tx.objectStore('meta').put(nowIso(), TYPES_TOPUP_KEY)
       await tx.done
     }
 

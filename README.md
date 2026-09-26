@@ -83,6 +83,10 @@ alias `Ambli`, so `AIKO AMBLI.pdf` files itself there. Aliases live on the outle
 (`aliases: ['Ambli']`) and are matched per brand, so Capiche's own Ambli outlet
 never claims an Aiko file.
 
+The document type is matched from the name, and some types carry extra keywords:
+a filename containing "Application" is typed **FSSAI Application**, not FSSAI
+Certificate, so a pending Form B never reads as a granted licence.
+
 PDF, JPG and PNG. A `YYYY-MM-DD` anywhere in the filename becomes the expiry
 date — `CAPICHE VESU 2027-03-17.pdf` — and without one the document reads as
 "no expiry". The document type is matched from the name where it can be, so

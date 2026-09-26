@@ -100,6 +100,11 @@ export interface DocumentType {
   defaultScope: DocumentScope
   /** Statutory documents are surfaced in compliance rollups. */
   statutory: boolean
+  /**
+   * Extra words that identify this type in a filename, beyond its own name.
+   * "Beshak Surat Application.pdf" is an application, not a certificate.
+   */
+  matchKeywords?: string[]
 }
 
 export interface StoredFile {

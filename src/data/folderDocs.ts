@@ -76,10 +76,19 @@ export async function fetchFolderManifest(): Promise<FolderManifest> {
   }
 }
 
-/** Best-effort type match on the document's name, so "Fire NOC.pdf" files itself. */
+/**
+ * Best-effort type match on the document's name, so "Fire NOC.pdf" files itself.
+ *
+ * Keywords are checked before the looser name contains-checks, so a filename
+ * saying "Application" is typed as one rather than falling through to the
+ * FSSAI-certificate default.
+ */
 function inferType(name: string, types: DocumentType[]): DocumentType | undefined {
   const n = norm(name)
+  const keyworded = types.find((t) =>
+    (t.matchKeywords ?? []).some((k) => new RegExp(`\\b${escapeRe(norm(k))}\\b`).test(n)))
   return types.find((t) => norm(t.name) === n)
+    ?? keyworded
     ?? types.find((t) => n.includes(norm(t.name)))
     ?? types.find((t) => norm(t.name).includes(n) && n.length > 3)
 }
