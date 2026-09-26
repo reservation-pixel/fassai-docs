@@ -129,6 +129,9 @@ export function mapFolderDocs(
         // Sitting straight in the brand folder — the filename may still name an
         // outlet, which is how these are usually saved.
         outlet = outletFromFilename(entry.name, brandOutlets)
+        // A brand with exactly one outlet has no ambiguity to resolve: a file in
+        // its folder is about that outlet however it happens to be named.
+        if (!outlet && brandOutlets.length === 1) outlet = brandOutlets[0]
       }
     } else if (outletFolder) {
       unmatched.push({ path, reason: 'Company documents should sit directly in Documents/Company/' })

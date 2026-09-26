@@ -78,9 +78,11 @@ type T = Omit<DocumentType, 'id'> & { id: string }
 export const seedDocumentTypes: T[] = [
   // Licences — the outlet-level statutory core.
   { id: 'dt_fssai', categoryId: 'cat_licence', name: 'FSSAI Certificate', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
-  // A pending Form B application is not a licence. Kept distinct so the
-  // dashboard never implies an outlet is licensed when it has only applied.
-  { id: 'dt_fssai_application', categoryId: 'cat_licence', name: 'FSSAI Application', expires: false, defaultScope: 'outlet', statutory: true, matchKeywords: ['application', 'form b', 'applied'] },
+  // Paperwork for a licence that has not been granted: the Form B itself, and
+  // the fee receipt that comes with it. Kept distinct so the dashboard never
+  // implies an outlet is licensed when it has only applied. The keyword list
+  // carries real misspellings, because these filenames are typed by hand.
+  { id: 'dt_fssai_application', categoryId: 'cat_licence', name: 'FSSAI Application', expires: false, defaultScope: 'outlet', statutory: true, matchKeywords: ['application', 'apllication', 'aplication', 'applicaton', 'form b', 'applied', 'receipt', 'acknowledgement'] },
   { id: 'dt_trade', categoryId: 'cat_licence', name: 'Trade Licence', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
   { id: 'dt_eating', categoryId: 'cat_licence', name: 'Eating House Licence', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },
   { id: 'dt_shop', categoryId: 'cat_licence', name: 'Shop & Establishment', expires: true, defaultValidityMonths: 12, defaultScope: 'outlet', statutory: true },

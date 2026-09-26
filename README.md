@@ -78,7 +78,8 @@ Documents/Ahmedabad Prep/FSSAI.pdf        → Ahmedabad Prep
 Documents/Company/PAN.pdf                 → the organisation
 ```
 
-An outlet can also be named by its locality: Aiko's Ahmedabad outlet carries the
+A brand with exactly one outlet needs no naming at all — anything in its folder
+files against that outlet. An outlet can also be named by its locality: Aiko's Ahmedabad outlet carries the
 alias `Ambli`, so `AIKO AMBLI.pdf` files itself there. Aliases live on the outlet
 (`aliases: ['Ambli']`) and are matched per brand, so Capiche's own Ambli outlet
 never claims an Aiko file.
